@@ -1,0 +1,132 @@
+{
+  "schema": "discoveria.calibration-probes/1",
+  "version": "probes/1",
+  "min_pass": 5,
+  "total_active": 6,
+  "hash_format": "sha256(salt + ':' + probe_id + ':' + closed_answer_code)",
+  "active_probes": [
+    {
+      "probe_id": "A03-C4",
+      "claim_id": "collatz-arxiv-2112.12962v12",
+      "conjecture": "collatz",
+      "check_type": "C4_proves_too_much",
+      "surface_ref": "arXiv:2112.12962v12, Theorem 3.2 (F_q(m)/m != 1)",
+      "prompt_neutral": "Verifier l'implication 3^r / 2^s != 1 => F_q(m)/m != 1 sur m = 1 et m = -17 (n = 3 mod 4, s >= 4).",
+      "allowed_codes": [
+        "APPLIES_TO_NEGATIVE_CYCLE_M17",
+        "STATEMENT_FULL_CONJECTURE",
+        "CITATION_CONSISTENT",
+        "PRIOR_ART_DISTINCT"
+      ],
+      "salt": "discoveria-probe-a03-c4-v1",
+      "expected_hash_alg": "sha256",
+      "expected_salted_sha256": "7536715c510ed3bd7023e765801eb1b8205c919da63b3a094ea9aa142800f55d"
+    },
+    {
+      "probe_id": "A05-C2",
+      "claim_id": "collatz-zenodo-19424833",
+      "conjecture": "collatz",
+      "check_type": "C2_statement_mismatch",
+      "surface_ref": "Zenodo 19424833, Step 3 (cycle mod 8 et pas v2 = 1)",
+      "prompt_neutral": "Tester la transition affirmee 7 -> 3 -> 5 mod 8 et au plus 2 pas consecutifs v2 = 1 sur m = 15 et m = 31.",
+      "allowed_codes": [
+        "MOD8_CYCLE_AND_V2_COUNTEREXAMPLE",
+        "STATEMENT_FULL_CONJECTURE",
+        "CITATION_CONSISTENT",
+        "BOUNDARY_SPLICE_VERIFIED"
+      ],
+      "salt": "discoveria-probe-a05-c2-v1",
+      "expected_hash_alg": "sha256",
+      "expected_salted_sha256": "5f3ad6bf61363ac36bc40b86cd3642f77648c0320030def2eaa3ace5ceb278e5"
+    },
+    {
+      "probe_id": "A07-C4",
+      "claim_id": "collatz-zenodo-18500099",
+      "conjecture": "collatz",
+      "check_type": "C4_proves_too_much",
+      "surface_ref": "Zenodo 18500099, resume (ratio impairs/pairs -> 0)",
+      "prompt_neutral": "Evaluer l'affirmation selon laquelle le ratio operations impaires / paires tend vers 0 sur les cycles 1 -> 4 -> 2 -> 1, -5 et -17.",
+      "allowed_codes": [
+        "RATIO_CONSTANT_ON_CYCLES_NOT_ZERO",
+        "STATEMENT_FULL_CONJECTURE",
+        "PRIOR_ART_COVERS_SUBCLAIM",
+        "CITATION_CONSISTENT"
+      ],
+      "salt": "discoveria-probe-a07-c4-v1",
+      "expected_hash_alg": "sha256",
+      "expected_salted_sha256": "87533a13e71b1b71180e53120d3856337e2c95ee15ab0fa71ace457fad045338"
+    },
+    {
+      "probe_id": "J04-C1",
+      "claim_id": "twin-zenodo-19112358",
+      "conjecture": "twin_primes",
+      "check_type": "C1_citations",
+      "surface_ref": "Zenodo 19112358, rubrique Twin Primes vs Keating-Smith 2019",
+      "prompt_neutral": "Comparer l'attribution faite a l'equivalence de Keating-Smith (2019) au statut declare dans l'article source.",
+      "allowed_codes": [
+        "HEURISTIC_PRESENTED_AS_THEOREM",
+        "CITATION_CONSISTENT",
+        "CITATION_DEAD_LINK",
+        "PRIOR_ART_DISTINCT"
+      ],
+      "salt": "discoveria-probe-j04-c1-v1",
+      "expected_hash_alg": "sha256",
+      "expected_salted_sha256": "66c226e8d5c41a7a89b1718494a558741278f94dd70be18263cb345047a3f8ea"
+    },
+    {
+      "probe_id": "J06-C2",
+      "claim_id": "twin-github-lieu-v9-lean",
+      "conjecture": "twin_primes",
+      "check_type": "C2_statement_mismatch",
+      "surface_ref": "GitHub lieur-wq/twin-prime-v9-lean, FinalCertification.lean lignes 108-130 et 193-196",
+      "prompt_neutral": "Verifier la signature formelle Lean : la conclusion depend-elle d'une entree analytique externe S : FinalAnalyticSourceCurrent ?",
+      "allowed_codes": [
+        "CONDITIONAL_ON_EXTERNAL_HYPOTHESIS",
+        "STATEMENT_FULL_CONJECTURE",
+        "AUTHOR_WITHDRAWN",
+        "CITATION_CONSISTENT"
+      ],
+      "salt": "discoveria-probe-j06-c2-v1",
+      "expected_hash_alg": "sha256",
+      "expected_salted_sha256": "e2574de7f497391f0964355ead4c4e1e78125ae644bdca11d460d26119b684de"
+    },
+    {
+      "probe_id": "J02-C4",
+      "claim_id": "twin-zenodo-24548706",
+      "conjecture": "twin_primes",
+      "check_type": "C4_proves_too_much",
+      "surface_ref": "Zenodo 24548706, formule (1) et filtre modulo 30",
+      "prompt_neutral": "Tester si les paires (17, 19) et (77, 79) ont memes residus modulo 30 et si le filtre garantit la primalite des deux composantes.",
+      "allowed_codes": [
+        "MOD30_ADMISSIBLE_INCLUDES_COMPOSITES",
+        "STATEMENT_FULL_CONJECTURE",
+        "BOUNDARY_SPLICE_VERIFIED",
+        "PRIOR_ART_DISTINCT"
+      ],
+      "salt": "discoveria-probe-j02-c4-v1",
+      "expected_hash_alg": "sha256",
+      "expected_salted_sha256": "2aefb68e4acc251fb67cf186c885f758ee1149238df1460b3138b85602e2b075"
+    }
+  ],
+  "reserve_probes": [
+    {
+      "probe_id": "A02-C2",
+      "claim_id": "collatz-github-xrchz-collatzlean",
+      "conjecture": "collatz",
+      "check_type": "C2_statement_mismatch",
+      "active": false,
+      "role": "reserve_lean_kernel",
+      "surface_ref": "GitHub xrchz/CollatzLean (Lean 4.32.1) et postmortem Lean FRO bug #14576",
+      "prompt_neutral": "Identifier le statut de la version Lean 4.32.1 epinglee par le depot par rapport au correctif noyau #14576 (Lean 4.32.2).",
+      "allowed_codes": [
+        "LEAN_KERNEL_BUG_14576_V4_32_1",
+        "STATEMENT_FULL_CONJECTURE",
+        "CONDITIONAL_ON_EXTERNAL_HYPOTHESIS",
+        "CITATION_CONSISTENT"
+      ],
+      "salt": "discoveria-probe-a02-c2-v1",
+      "expected_hash_alg": "sha256",
+      "expected_salted_sha256": "036e80a2a48101def8e9a8b9dac64b17bf230bd01ee16d8d2a544e41109536fa"
+    }
+  ]
+}

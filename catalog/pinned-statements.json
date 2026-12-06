@@ -1,0 +1,82 @@
+{
+  "schema": "discoveria.pinned-statements/1",
+  "updated_at": "2026-12-06",
+  "conjectures": {
+    "collatz": {
+      "id": "collatz",
+      "title": "Conjecture de Collatz (3n+1 sur N*)",
+      "domain": "N* (entiers naturels >= 1)",
+      "map_definition": "T(n) = n/2 si n pair ; T(n) = 3n + 1 si n impair.",
+      "canonical_statement": "Pour tout entier n >= 1, l'orbite iteree par T finit par atteindre 1 (et entre dans le cycle trivial 1 -> 4 -> 2 -> 1).",
+      "pinned_bounds": [
+        {
+          "label": "Verification numerique exhaustive",
+          "bound": "n < 2^71",
+          "condition": "inconditionnel (calcul GPU)",
+          "source": "David Barina, FIT VUT Brno",
+          "date": "2025-01-15",
+          "url": "https://pcbarina.fit.vutbr.cz/",
+          "status": "verified_reference"
+        },
+        {
+          "label": "Densite logarithmique presque partout",
+          "bound": "Pour toute fonction f(n) -> +infini, presque toutes les orbites atteignent < f(n)",
+          "condition": "presque tous les entiers (densite logarithmique)",
+          "source": "Terence Tao, Forum of Mathematics Pi 10 (2022), e12",
+          "date": "2022",
+          "url": "https://arxiv.org/abs/1909.03562",
+          "status": "verified_reference"
+        },
+        {
+          "label": "Synthese de reference",
+          "bound": "The 3x+1 Problem: An Overview (AMS 2010, pp. 3-29)",
+          "condition": "reference historique et etat de l'art",
+          "source": "Jeffrey C. Lagarias",
+          "date": "2021-11-04",
+          "url": "https://arxiv.org/abs/2111.02635",
+          "status": "verified_reference"
+        }
+      ],
+      "known_negative_cycles": [
+        { "seed": -1, "odd_steps": 1, "even_steps": 1, "total_steps": 2 },
+        { "seed": -5, "odd_steps": 2, "even_steps": 3, "total_steps": 5 },
+        { "seed": -17, "odd_steps": 7, "even_steps": 11, "total_steps": 18 }
+      ]
+    },
+    "twin_primes": {
+      "id": "twin_primes",
+      "title": "Conjecture des nombres premiers jumeaux (H1 = 2 inconditionnel)",
+      "domain": "Nombres premiers p in P",
+      "canonical_statement": "H1 = lim inf_{n -> +infini} (p_{n+1} - p_n) = 2 sans hypothese ouverte (il existe une infinite de nombres premiers p tels que p + 2 soit premier).",
+      "pinned_bounds": [
+        {
+          "label": "Meilleure borne inconditionnelle etablie",
+          "bound": "H1 <= 246",
+          "condition": "inconditionnel",
+          "source": "D. H. J. Polymath (Polymath8b), arXiv:1407.4897v4",
+          "date": "2014-07-18",
+          "url": "https://arxiv.org/html/1407.4897v4",
+          "status": "verified_reference"
+        },
+        {
+          "label": "Borne conditionnelle sous GEH",
+          "bound": "H1 <= 6",
+          "condition": "conditionnel a la conjecture d'Elliott-Halberstam generalisee (GEH)",
+          "source": "D. H. J. Polymath (Polymath8b), arXiv:1407.4897v4 (Th. 1.4 xii)",
+          "date": "2014-07-18",
+          "url": "https://arxiv.org/html/1407.4897v4",
+          "status": "verified_conditional_reference"
+        },
+        {
+          "label": "Note prepublication recente non confirmee",
+          "bound": "H1 <= 176",
+          "condition": "preprint recent non confirme par revue par les pairs",
+          "source": "arXiv:2612.03693v1",
+          "date": "2026-12-02",
+          "url": "https://arxiv.org/abs/2612.03693v1",
+          "status": "unconfirmed_preprint"
+        }
+      ]
+    }
+  }
+}

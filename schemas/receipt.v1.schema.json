@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://discoveria.ai/schemas/math-receipt.v1.schema.json",
+  "title": "DiscoverIA Math Receipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "claim_id",
+    "conjecture",
+    "check_type",
+    "closed_answer_code",
+    "witness",
+    "actor",
+    "crypto",
+    "created_at"
+  ],
+  "not": {
+    "anyOf": [
+      { "required": ["statut"] },
+      { "required": ["verifie"] },
+      { "required": ["commentaire"] },
+      { "required": ["comment"] },
+      { "required": ["free_text"] },
+      { "required": ["notes"] }
+    ]
+  },
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "discoveria.math-receipt/1"
+    },
+    "claim_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,80}$"
+    },
+    "conjecture": {
+      "type": "string",
+      "enum": ["collatz", "twin_primes"]
+    },
+    "check_type": {
+      "type": "string",
+      "enum": [
+        "C1_citations",
+        "C2_statement_mismatch",
+        "C3_prior_art",
+        "C4_proves_too_much",
+        "R1_boundary_splice"
+      ]
+    },
+    "closed_answer_code": {
+      "type": "string",
+      "enum": [
+        "CITATION_DEAD_LINK",
+        "CITATION_TITLE_MISMATCH",
+        "HEURISTIC_PRESENTED_AS_THEOREM",
+        "CITATION_CONSISTENT",
+        "STATEMENT_WEAKENED_SCOPE",
+        "CONDITIONAL_ON_EXTERNAL_HYPOTHESIS",
+        "LEAN_KERNEL_BUG_14576_V4_32_1",
+        "MOD8_CYCLE_AND_V2_COUNTEREXAMPLE",
+        "AUTHOR_WITHDRAWN",
+        "STATEMENT_FULL_CONJECTURE",
+        "PRIOR_ART_COVERS_SUBCLAIM",
+        "PRIOR_ART_DISTINCT",
+        "APPLIES_TO_NEGATIVE_CYCLE_M1",
+        "APPLIES_TO_NEGATIVE_CYCLE_M5",
+        "APPLIES_TO_NEGATIVE_CYCLE_M17",
+        "APPLIES_TO_5N_PLUS_1",
+        "RATIO_CONSTANT_ON_CYCLES_NOT_ZERO",
+        "MOD30_ADMISSIBLE_INCLUDES_COMPOSITES",
+        "BOUNDARY_SPLICE_VERIFIED"
+      ]
+    },
+    "witness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "inputs", "expected_output"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "arithmetic_example",
+            "mod30_admissibility",
+            "collatz_splice",
+            "twin_splice",
+            "citation_record",
+            "statement_scope"
+          ]
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "map": { "type": "string", "enum": ["3n+1", "5n+1"] },
+            "n": { "type": "integer" },
+            "max_steps": { "type": "integer", "minimum": 1, "maximum": 10000 },
+            "steps": { "type": "integer", "minimum": 1, "maximum": 10000 },
+            "modulus": { "type": "integer", "enum": [6, 30, 210, 2310] },
+            "pair_a": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 2 },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "pair_b": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 2 },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "start": { "type": "integer" },
+            "segment_a_steps": { "type": "integer", "minimum": 1, "maximum": 10000 },
+            "boundary_value": { "type": "integer" },
+            "segment_b_steps": { "type": "integer", "minimum": 1, "maximum": 10000 },
+            "interval_a": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 2 },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "interval_b": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 2 },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "boundary_pair": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 2 },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "source_url": {
+              "type": "string",
+              "pattern": "^https://[a-zA-Z0-9.-]+/[a-zA-Z0-9._~:/?#\\[\\]@!$&'()*+,;=%-]{1,400}$"
+            },
+            "http_status": { "type": "integer", "minimum": 100, "maximum": 599 }
+          }
+        },
+        "expected_output": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cycle_len": { "type": "integer", "minimum": 1, "maximum": 10000 },
+            "odd_steps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+            "even_steps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+            "total_steps": { "type": "integer", "minimum": 1, "maximum": 10000 },
+            "returns_to_start": { "type": "boolean" },
+            "diverges_or_exceeds": { "type": "boolean" },
+            "reached": { "type": "integer" },
+            "next_odd": { "type": "integer" },
+            "next_odd_mod8": { "type": "integer", "minimum": 0, "maximum": 7 },
+            "consecutive_v2_1_steps": { "type": "integer", "minimum": 0, "maximum": 1000 },
+            "odd_even_ratio_num": { "type": "integer", "minimum": 0 },
+            "odd_even_ratio_den": { "type": "integer", "minimum": 1 },
+            "pair_a_mod": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 0 },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "pair_b_mod": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 0 },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "pair_a_both_prime": { "type": "boolean" },
+            "pair_b_both_prime": { "type": "boolean" },
+            "composite_factor": { "type": "integer", "minimum": 2 },
+            "boundary_matches": { "type": "boolean" },
+            "end_value": { "type": "integer" },
+            "both_prime": { "type": "boolean" },
+            "gap": { "type": "integer", "minimum": 1 },
+            "scope_code": {
+              "type": "string",
+              "enum": [
+                "FULL_CONJECTURE",
+                "WEAKENED_CYCLES_ONLY",
+                "CONDITIONAL_EXTERNAL",
+                "KERNEL_SOUNDNESS_EXPLOIT",
+                "HEURISTIC_ONLY",
+                "WITHDRAWN",
+                "BROKEN_REFERENCE"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "orcid", "agent_meta"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["human_pseudonym", "human_orcid", "agent"]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^(github:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?|orcid:\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]|agent:[a-z0-9][a-z0-9._-]{2,63})$"
+        },
+        "orcid": {
+          "type": ["string", "null"],
+          "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+        },
+        "agent_meta": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["agent_name", "model_family", "calibration"],
+          "properties": {
+            "agent_name": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{1,63}$"
+            },
+            "model_family": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{1,63}$"
+            },
+            "calibration": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["probes_version", "responses"],
+              "properties": {
+                "probes_version": {
+                  "type": "string",
+                  "const": "probes/1"
+                },
+                "responses": {
+                  "type": "array",
+                  "minItems": 5,
+                  "maxItems": 7,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["probe_id", "closed_answer_code"],
+                    "properties": {
+                      "probe_id": {
+                        "type": "string",
+                        "pattern": "^[AJ][0-9]{2}-C[1-4]$"
+                      },
+                      "closed_answer_code": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9_]{3,64}$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "crypto": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canon",
+        "hash_alg",
+        "digest_hex",
+        "pq_hash_alg",
+        "pq_digest_hex",
+        "sig_alg",
+        "ots_proof_b64"
+      ],
+      "properties": {
+        "canon": {
+          "type": "string",
+          "const": "canon/1"
+        },
+        "hash_alg": {
+          "type": "string",
+          "const": "sha256"
+        },
+        "digest_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "pq_hash_alg": {
+          "type": "string",
+          "const": "sha3-256"
+        },
+        "pq_digest_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sig_alg": {
+          "type": "string",
+          "enum": ["none", "ed25519", "hybrid-ed25519-slh-dsa"]
+        },
+        "sig_b64": {
+          "type": ["string", "null"],
+          "pattern": "^[A-Za-z0-9+/=]{16,8192}$"
+        },
+        "ots_proof_b64": {
+          "type": ["string", "null"],
+          "pattern": "^[A-Za-z0-9+/=]{8,16384}$"
+        }
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    }
+  }
+}
