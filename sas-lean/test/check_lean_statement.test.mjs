@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -278,4 +280,110 @@ theorem twin_primes_trivial : ∀ N : Nat, N = N := by
     assert.ok(finding.line >= 1);
   }
   assertNoForbiddenWords(report);
+});
+
+test("CLI sas-lean/cli.mjs : validation fichier, auto-decouverte lean-toolchain, --min-version 4.32.2 et --check-dir", () => {
+  const cliPath = path.resolve(HERE, "../cli.mjs");
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "sas-lean-cli-"));
+
+  try {
+    const collatzDir = path.join(tmpRoot, "submissions", "collatz");
+    const twinDir = path.join(tmpRoot, "submissions", "twin_primes");
+    const noTcDir = path.join(tmpRoot, "no_toolchain", "collatz");
+    fs.mkdirSync(collatzDir, { recursive: true });
+    fs.mkdirSync(twinDir, { recursive: true });
+    fs.mkdirSync(noTcDir, { recursive: true });
+
+    const leanToolchainPath = path.join(collatzDir, "lean-toolchain");
+    fs.writeFileSync(leanToolchainPath, "leanprover/lean4:v4.32.2\n", "utf8");
+    const collatzFile = path.join(collatzDir, "CollatzOk.lean");
+    fs.writeFileSync(collatzFile, CLEAN_COLLATZ_SOURCE, "utf8");
+
+    const twinFile = path.join(twinDir, "TwinOk.lean");
+    fs.writeFileSync(path.join(twinDir, "lean-toolchain"), "leanprover/lean4:v4.20.0\n", "utf8");
+    fs.writeFileSync(twinFile, CLEAN_TWIN_PRIMES_SOURCE, "utf8");
+
+    const noTcFile = path.join(noTcDir, "CollatzNoTc.lean");
+    fs.writeFileSync(noTcFile, CLEAN_COLLATZ_SOURCE, "utf8");
+
+    // 1. Nominal explicit toolchain string + conjecture -> exit 0
+    const resOk = spawnSync(
+      process.execPath,
+      [cliPath, "--toolchain", "leanprover/lean4:v4.32.2", "--conjecture", "collatz", collatzFile],
+      { encoding: "utf8" },
+    );
+    assert.equal(resOk.status, 0, resOk.stderr || resOk.stdout);
+    const jsonOk = JSON.parse(resOk.stdout);
+    assert.equal(jsonOk.ok, true);
+    assert.equal(jsonOk.toolchain, "4.32.2");
+    assertNoForbiddenWords(jsonOk);
+
+    // 2. Auto-discovered lean-toolchain + inferred conjecture + --min-version 4.32.2 -> exit 0
+    const resAuto = spawnSync(
+      process.execPath,
+      [cliPath, "--min-version", "4.32.2", collatzFile],
+      { encoding: "utf8" },
+    );
+    assert.equal(resAuto.status, 0, resAuto.stderr || resAuto.stdout);
+    assert.equal(JSON.parse(resAuto.stdout).ok, true);
+
+    // 3. Reject 4.32.1 -> exit 1 + TOOLCHAIN_VULNERABLE_4_32_1
+    const res4321 = spawnSync(
+      process.execPath,
+      [cliPath, "--toolchain", "leanprover/lean4:v4.32.1", "--conjecture", "collatz", collatzFile],
+      { encoding: "utf8" },
+    );
+    assert.equal(res4321.status, 1);
+    const json4321 = JSON.parse(res4321.stdout);
+    assert.equal(json4321.ok, false);
+    assert.ok(json4321.findings.some((f) => f.code === "TOOLCHAIN_VULNERABLE_4_32_1"));
+    assertNoForbiddenWords(json4321);
+
+    // 4. Reject missing lean-toolchain (fail-closed) -> exit 1 + TOOLCHAIN_MISSING
+    const resMissing = spawnSync(
+      process.execPath,
+      [cliPath, "--min-version", "4.32.2", noTcFile],
+      { encoding: "utf8" },
+    );
+    assert.equal(resMissing.status, 1);
+    const jsonMissing = JSON.parse(resMissing.stdout);
+    assert.equal(jsonMissing.ok, false);
+    assert.ok(jsonMissing.findings.some((f) => f.code === "TOOLCHAIN_MISSING"));
+
+    // 5. Reject 4.20.0 when --min-version 4.32.2 is enforced in CI -> exit 1 + TOOLCHAIN_TOO_OLD
+    const resMin4322 = spawnSync(
+      process.execPath,
+      [cliPath, "--min-version", "4.32.2", twinFile],
+      { encoding: "utf8" },
+    );
+    assert.equal(resMin4322.status, 1);
+    const jsonMin4322 = JSON.parse(resMin4322.stdout);
+    assert.equal(jsonMin4322.ok, false);
+    assert.ok(jsonMin4322.findings.some((f) => f.code === "TOOLCHAIN_TOO_OLD"));
+
+    // 6. --check-dir across submissions (1 pass 4.32.2, 1 fail 4.20.0 under --min-version 4.32.2) -> exit 1; without --min-version -> exit 0
+    const resDirStrict = spawnSync(
+      process.execPath,
+      [cliPath, "--min-version", "4.32.2", "--check-dir", path.join(tmpRoot, "submissions")],
+      { encoding: "utf8" },
+    );
+    assert.equal(resDirStrict.status, 1);
+    const jsonDirStrict = JSON.parse(resDirStrict.stdout);
+    assert.equal(jsonDirStrict.checked, 2);
+    assert.equal(jsonDirStrict.passed, 1);
+    assert.equal(jsonDirStrict.failed, 1);
+
+    const resDirDefault = spawnSync(
+      process.execPath,
+      [cliPath, "--check-dir", path.join(tmpRoot, "submissions")],
+      { encoding: "utf8" },
+    );
+    assert.equal(resDirDefault.status, 0, resDirDefault.stdout);
+    const jsonDirDefault = JSON.parse(resDirDefault.stdout);
+    assert.equal(jsonDirDefault.checked, 2);
+    assert.equal(jsonDirDefault.passed, 2);
+    assert.equal(jsonDirDefault.failed, 0);
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
 });

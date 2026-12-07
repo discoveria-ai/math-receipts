@@ -38,7 +38,7 @@ jobs:
           FORBIDDEN=0
           while IFS= read -r -d '' file; do
             case "$file" in
-              schemas/*|scripts/*|catalog/*|calibration/*|test/*|.github/*|README.md)
+              schemas/*|scripts/*|catalog/*|calibration/*|test/*|sas-lean/*|verifiers/*|.github/*|README.md)
                 echo "::error::PR author '$AUTHOR_ASSOCIATION' cannot modify gate file '$file'."
                 FORBIDDEN=1
                 ;;
@@ -51,8 +51,14 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run deterministic test suite
+      - name: Run receipt validation test suite
         run: node --test test/validate_receipt.test.mjs
+
+      - name: Run SAS Lean test suite
+        run: node --test sas-lean/test/check_lean_statement.test.mjs
+
+      - name: Run Stage 2 verifiers test suite
+        run: node --test verifiers/test/verifiers.test.mjs
 
       - name: Check catalog and probes integrity
         run: node scripts/validate_receipt.mjs --check-catalog
@@ -66,3 +72,18 @@ jobs:
         run: |
           git diff -z --name-only --diff-filter=AM "$BASE_SHA" "$HEAD_SHA" -- 'receipts/**/*.json' \
             | xargs -0 -r node scripts/validate_receipt.mjs --existing-dir receipts --
+
+      - name: Validate submitted Lean files (>= 4.32.2)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          mapfile -d '' -t lean_files < <(git diff -z --name-only --diff-filter=AM "$BASE_SHA" "$HEAD_SHA" -- 'submissions/**/*.lean')
+          for f in "${lean_files[@]}"; do
+            node sas-lean/cli.mjs --min-version 4.32.2 "$f"
+          done
+          if [ -d submissions ]; then
+            node sas-lean/cli.mjs --min-version 4.32.2 --check-dir submissions --allow-empty
+          fi

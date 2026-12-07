@@ -21,11 +21,24 @@
 - `calibration/probes.json` — 6 preuves-tests actives scellées (`A03-C4`, `A05-C2`, `A07-C4`, `J04-C1`, `J06-C2`, `J02-C4`) + 1 réserve (`A02-C2` Lean `4.32.1` `#14576`).
 - `schemas/receipt.v1.schema.json` — schéma JSON strict (`additionalProperties: false`, zéro texte libre).
 - `scripts/validate_receipt.mjs` — validateur Node ESM zéro dépendance externe.
-- `test/validate_receipt.test.mjs` — suite de tests `node --test`.
-- `.github/workflows/validate-receipt.yml` — workflow CI gratuit épinglé par SHA complet.
+- `test/validate_receipt.test.mjs` — suite de tests `node --test` des reçus Étage 1.
+- `verifiers/` — vérificateurs Étage 2 réutilisables (navigateur + Node ESM, zéro dépendance) :
+  - `verifiers/gerbicz_pietrzak.mjs` — vérificateur `Gerbicz-Pietrzak` (`verifyGerbiczPietrzakProof` asynchrone via WebCrypto SHA-256 + `verifyGerbiczPietrzakProofSync`).
+  - `verifiers/lrat_collatz.mjs` — vérificateur linéaire LRAT (RUP) en `Int32Array` (`verifyLratTrace`).
+  - `verifiers/index.mjs` — point d'entrée unifié (`verifyStage2Artifact(artifact)`).
+  - `verifiers/test/verifiers.test.mjs` — suite `node --test` avec polarité 2 points et rejets fail-loud.
+- `sas-lean/` — sas d'audit formel Lean 4 anti-contournement noyau et anti-hypothèse cachée :
+  - `sas-lean/check_lean_statement.mjs` — vérifie le toolchain (rejet `4.32.1` `#14576` et `< 4.20.0`), les bypass noyau (`sorry`, `admit`, `axiom`, `opaque`, `@[implemented_by]`, `@[extern]`, `unsafe`, `#eval`, `initialize`, `macro`/`elab`/`syntax`) et la fidélité de signature.
+  - `sas-lean/cli.mjs` — CLI fail-closed (`--toolchain`, `--conjecture`, `--min-version`, `--check-dir`) retournant `exit 0` ou `exit 1` + JSON structuré ; utilisé en CI sur `submissions/**/*.lean` avec `--min-version 4.32.2`.
+  - `sas-lean/test/check_lean_statement.test.mjs` — suite `node --test` du sas Lean et de sa CLI.
+- `.github/workflows/validate-receipt.yml` — workflow CI gratuit épinglé par SHA complet (protège `schemas/*`, `scripts/*`, `catalog/*`, `calibration/*`, `test/*`, `sas-lean/*`, `verifiers/*`, `.github/*`, `README.md`).
 
 ## Vérification locale
 
 ```bash
 node --test test/validate_receipt.test.mjs
+node --test sas-lean/test/check_lean_statement.test.mjs
+node --test verifiers/test/verifiers.test.mjs
+node scripts/validate_receipt.mjs --check-catalog
+node sas-lean/cli.mjs --toolchain leanprover/lean4:v4.32.2 --conjecture collatz <fichier.lean>
 ```
