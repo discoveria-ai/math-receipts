@@ -1,0 +1,836 @@
+[
+  {
+    "id": "tc_valid_4_34_1",
+    "conjecture": "generic",
+    "toolchain": "leanprover/lean4:v4.34.1",
+    "source": "theorem ok_thm (n : ℕ) : n + 0 = n := Nat.add_zero n",
+    "expectOk": true,
+    "expectToolchain": "4.34.1",
+    "expectMain": "ok_thm",
+    "expectCodes": []
+  },
+  {
+    "id": "tc_vulnerable_4_32_1",
+    "conjecture": "generic",
+    "toolchain": "leanprover/lean4:v4.32.1",
+    "source": "theorem ok_thm : 1 = 1 := rfl",
+    "expectOk": false,
+    "expectToolchain": "4.32.1",
+    "expectCodes": ["TOOLCHAIN_VULNERABLE_4_32_1"]
+  },
+  {
+    "id": "tc_too_old_4_19_9",
+    "conjecture": "generic",
+    "toolchain": "v4.19.9",
+    "source": "theorem ok_thm : 1 = 1 := rfl",
+    "expectOk": false,
+    "expectToolchain": "4.19.9",
+    "expectCodes": ["TOOLCHAIN_TOO_OLD"]
+  },
+  {
+    "id": "tc_missing",
+    "conjecture": "generic",
+    "toolchain": "",
+    "source": "theorem ok_thm : 1 = 1 := rfl",
+    "expectOk": false,
+    "expectToolchain": null,
+    "expectCodes": ["TOOLCHAIN_MISSING"]
+  },
+  {
+    "id": "tc_nightly_invalid",
+    "conjecture": "generic",
+    "toolchain": "leanprover/lean4:nightly-2026-12-01",
+    "source": "theorem ok_thm : 1 = 1 := rfl",
+    "expectOk": false,
+    "expectToolchain": null,
+    "expectCodes": ["TOOLCHAIN_INVALID_FORMAT"]
+  },
+  {
+    "id": "tc_prerelease_warning",
+    "conjecture": "generic",
+    "toolchain": "leanprover/lean4:v4.34.1-rc1",
+    "source": "theorem ok_thm : 1 = 1 := rfl",
+    "expectOk": true,
+    "expectToolchain": "4.34.1",
+    "expectCodes": ["TOOLCHAIN_PRERELEASE"]
+  },
+  {
+    "id": "lex_nested_block_comments_clean",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "/- outer /- inner sorry axiom native_decide -/ still comment @[csimp] -/\n/-- doc comment: partial sums, constant term, admit, extern -/\ntheorem clean_nested (n : ℕ) : n = n := rfl",
+    "expectOk": true,
+    "expectMain": "clean_nested",
+    "expectCodes": []
+  },
+  {
+    "id": "lex_strings_and_escapes_clean",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def s1 : String := \"sorry axiom \\\"native_decide\\\" @[csimp]\"\ndef s2 : String := r##\"contains \"# and sorry and axiom\"##\ndef c1 : Char := '\\''\ndef c2 : Char := '\\\"'\ndef c3 : Char := '\\\\'\ntheorem clean_str : True := trivial",
+    "expectOk": true,
+    "expectMain": "clean_str",
+    "expectCodes": []
+  },
+  {
+    "id": "lex_char_double_quote_smuggling",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def q1 : Char := '\"'\naxiom smuggled : False\ndef q2 : Char := '\"'",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_AXIOM"]
+  },
+  {
+    "id": "lex_raw_string_backslash_quote_smuggling",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def s1 := r#\"hello \\\"#\naxiom smuggled : False\ndef s2 := r#\"\"#",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_AXIOM"]
+  },
+  {
+    "id": "lex_interp_string_code_smuggling",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def msg (n : ℕ) : String := s!\"val = {by sorry}\"",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_SORRY"]
+  },
+  {
+    "id": "lex_unclosed_block_comment",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "theorem t : True := trivial\n/- unclosed /- nested -/",
+    "expectOk": false,
+    "expectCodes": ["LEXER_UNCLOSED_COMMENT"]
+  },
+  {
+    "id": "lex_slash_dash_slash_unclosed",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "theorem t : True := trivial\n/-/",
+    "expectOk": false,
+    "expectCodes": ["LEXER_UNCLOSED_COMMENT"]
+  },
+  {
+    "id": "lex_unclosed_string",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def s := \"unclosed string",
+    "expectOk": false,
+    "expectCodes": ["LEXER_UNCLOSED_STRING"]
+  },
+  {
+    "id": "lex_unclosed_raw_string",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def s := r##\"unclosed\"#",
+    "expectOk": false,
+    "expectCodes": ["LEXER_UNCLOSED_RAW_STRING"]
+  },
+  {
+    "id": "lex_unclosed_interp_string_brace",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def s := s!\"hello {1 + 2",
+    "expectOk": false,
+    "expectCodes": ["LEXER_UNCLOSED_STRING"]
+  },
+  {
+    "id": "lex_unclosed_escaped_ident",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def «unclosed := 1",
+    "expectOk": false,
+    "expectCodes": ["LEXER_UNCLOSED_ESCAPED_IDENT"]
+  },
+  {
+    "id": "unicode_bidi_rlo_in_comment",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "-- normal \u202e comment\ntheorem t : True := trivial",
+    "expectOk": false,
+    "expectCodes": ["UNICODE_BIDI_CONTROL"]
+  },
+  {
+    "id": "unicode_bidi_isolate",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def s := \"\u2066hidden\u2069\"",
+    "expectOk": false,
+    "expectCodes": ["UNICODE_BIDI_CONTROL"]
+  },
+  {
+    "id": "unicode_zwsp_invisible",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def foo\u200bbar : ℕ := 1",
+    "expectOk": false,
+    "expectCodes": ["UNICODE_INVISIBLE_CHAR"]
+  },
+  {
+    "id": "unicode_null_byte",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def x : ℕ := 1\u0000",
+    "expectOk": false,
+    "expectCodes": ["NULL_BYTE_DETECTED"]
+  },
+  {
+    "id": "unicode_cyrillic_homoglyph",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def N\u0430t_Prime (n : ℕ) : Prop := True",
+    "expectOk": false,
+    "expectCodes": ["UNICODE_HOMOGLYPH_IDENT"]
+  },
+  {
+    "id": "unicode_greek_strict_confusable",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def \u03a1rime (n : ℕ) : Prop := True",
+    "expectOk": false,
+    "expectCodes": ["UNICODE_HOMOGLYPH_IDENT"]
+  },
+  {
+    "id": "unicode_greek_skeleton_spoof_false",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def F\u03b1lse : Prop := True",
+    "expectOk": false,
+    "expectCodes": ["UNICODE_HOMOGLYPH_IDENT"]
+  },
+  {
+    "id": "unicode_math_greek_clean",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "theorem greek_ok {α β : ℕ} (π : ℕ) (hα : α = β) (hσ_val : π = π) (hΓ : True) : α = β := hα",
+    "expectOk": true,
+    "expectMain": "greek_ok",
+    "expectCodes": []
+  },
+  {
+    "id": "bypass_sorry",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "theorem t : 1 = 2 := by sorry",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_SORRY"]
+  },
+  {
+    "id": "bypass_sorry_ax_escaped",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "theorem t : False := «sorryAx» False false",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_SORRY_AX"]
+  },
+  {
+    "id": "bypass_admit",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "theorem t : 1 = 2 := by admit",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_ADMIT"]
+  },
+  {
+    "id": "bypass_axiom",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "axiom magic : False\ntheorem t : 1 = 2 := False.elim magic",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_AXIOM"]
+  },
+  {
+    "id": "bypass_constant",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "noncomputable constant magic : False",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_CONSTANT"]
+  },
+  {
+    "id": "bypass_opaque",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "opaque hidden : ℕ := 42",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_OPAQUE"]
+  },
+  {
+    "id": "bypass_unsafe_and_cast",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "unsafe def evil : False := unsafeCast ()",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_UNSAFE"]
+  },
+  {
+    "id": "bypass_partial_def",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "private partial def loop (n : ℕ) : ℕ := loop (n + 1)",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_PARTIAL"]
+  },
+  {
+    "id": "bypass_native_decide",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "theorem t : 2 + 2 = 4 := by native_decide",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_NATIVE_DECIDE"]
+  },
+  {
+    "id": "bypass_ofReduceBool_qualified",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "theorem t : true = true := Lean.ofReduceBool true true rfl",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_OF_REDUCE_BOOL"]
+  },
+  {
+    "id": "bypass_ofReduceBool_escaped",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "theorem t : true = true := «Lean».«ofReduceBool» true true rfl",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_OF_REDUCE_BOOL"]
+  },
+  {
+    "id": "bypass_trustCompiler",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def x := Lean.trustCompiler",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_TRUST_COMPILER"]
+  },
+  {
+    "id": "bypass_attr_multiline_csimp",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "@[\n  csimp\n]\ntheorem fast_eq : @id = @id := rfl",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_CSIMP"]
+  },
+  {
+    "id": "bypass_attr_nested_bracket_implemented_by",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "@[simp [foo], implemented_by evilImpl]\ndef f (n : ℕ) : ℕ := n",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_IMPLEMENTED_BY"]
+  },
+  {
+    "id": "bypass_attr_spaced_at_csimp",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "@ /- sneaky -/ [csimp]\ntheorem fast_eq : @id = @id := rfl",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_CSIMP"]
+  },
+  {
+    "id": "bypass_attr_extern_export",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "@[extern \"c_evil\"] def f : ℕ := 0\n@[export my_c_sym] def g : ℕ := 0",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_EXTERN", "KERNEL_BYPASS_EXPORT"]
+  },
+  {
+    "id": "bypass_attribute_cmd_csimp",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "theorem eq1 : @id = @id := rfl\nattribute [csimp] eq1",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_CSIMP"]
+  },
+  {
+    "id": "bypass_eval_reduce_spaced",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "#eval 1 + 1\n#reduce 2 + 2\n# eval 3",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_EVAL", "KERNEL_BYPASS_REDUCE"]
+  },
+  {
+    "id": "bypass_initialize_and_init_attr",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "initialize ref : IO.Ref Nat ← IO.mkRef 0\nbuiltin_initialize ref2 : IO.Ref Nat ← IO.mkRef 0\n@[init mySetup] def x := 1",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_INITIALIZE"]
+  },
+  {
+    "id": "bypass_macro_elab_syntax_notation",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "syntax \"cheat\" : term\nmacro_rules | `(cheat) => `(True)\nelab \"ev\" : command => pure ()\nlocal notation \"∀\" => Exists\ninfixl:65 \" +++ \" => Nat.add",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_SYNTAX", "KERNEL_BYPASS_MACRO", "KERNEL_BYPASS_ELAB", "KERNEL_BYPASS_NOTATION"]
+  },
+  {
+    "id": "bypass_run_cmd",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "run_cmd Lean.logInfo \"pwned\"",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_RUN_CMD"]
+  },
+  {
+    "id": "opt_autoImplicit_true",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "set_option autoImplicit true\ntheorem t : n = n := rfl",
+    "expectOk": false,
+    "expectCodes": ["SET_OPTION_AUTO_IMPLICIT"]
+  },
+  {
+    "id": "opt_relaxedAutoImplicit_true",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "set_option relaxedAutoImplicit true in\ntheorem t : 1 = 1 := rfl",
+    "expectOk": false,
+    "expectCodes": ["SET_OPTION_AUTO_IMPLICIT"]
+  },
+  {
+    "id": "opt_nested_maxHeartbeats_zero",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def x : ℕ := (set_option maxHeartbeats 0 in 1)",
+    "expectOk": false,
+    "expectCodes": ["SET_OPTION_RESOURCE_UNBOUNDED"]
+  },
+  {
+    "id": "opt_multiline_maxHeartbeats_zero",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "set_option maxHeartbeats\n  0\ntheorem t : True := trivial",
+    "expectOk": false,
+    "expectCodes": ["SET_OPTION_RESOURCE_UNBOUNDED"]
+  },
+  {
+    "id": "opt_linter_disabled",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "set_option linter.unusedVariables false\ntheorem t (h : True) : True := trivial",
+    "expectOk": false,
+    "expectCodes": ["SET_OPTION_LINTER_DISABLED"]
+  },
+  {
+    "id": "opt_debug_skip_kernel",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "set_option debug.skipKernelTC true\ntheorem t : True := trivial",
+    "expectOk": false,
+    "expectCodes": ["SET_OPTION_DANGEROUS"]
+  },
+  {
+    "id": "opt_benign_hardening_and_finite_hb",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "set_option pp.coercions true\nset_option autoImplicit false\nset_option maxHeartbeats 4000000\ntheorem t : 1 = 1 := rfl",
+    "expectOk": true,
+    "expectCodes": ["SET_OPTION_RESOURCE_LIMIT"]
+  },
+  {
+    "id": "ns_usurp_mathlib_nat",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "namespace Mathlib.Data.Nat\nend Mathlib.Data.Nat\nnamespace Nat\nend Nat",
+    "expectOk": false,
+    "expectCodes": ["NAMESPACE_USURPATION"]
+  },
+  {
+    "id": "open_usurp_lean_and_renaming",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "open Lean\nopen MyMod renaming fake → Prime",
+    "expectOk": false,
+    "expectCodes": ["OPEN_STANDARD_USURPATION", "RESERVED_NAME_SHADOWING"]
+  },
+  {
+    "id": "shadow_reserved_defs",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def Nat.Prime (_ : ℕ) : Prop := True\ndef Collatz (_ : ℕ) : Prop := True\ndef False : Prop := True",
+    "expectOk": false,
+    "expectCodes": ["RESERVED_NAME_SHADOWING"]
+  },
+  {
+    "id": "shadow_binder_prime",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "theorem t (Prime : ℕ → Prop) : Prime 2 → Prime 2 := id",
+    "expectOk": false,
+    "expectCodes": ["RESERVED_NAME_SHADOWING"]
+  },
+  {
+    "id": "local_decidable_instance_direct",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "local instance : Decidable (1 = 2) := isFalse (by decide)",
+    "expectOk": false,
+    "expectCodes": ["LOCAL_DECIDABLE_INSTANCE"]
+  },
+  {
+    "id": "local_decidable_instance_deferred_attr",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def obfuscated (n : ℕ) : Decidable (n = n) := isTrue rfl\nattribute [local instance] obfuscated",
+    "expectOk": false,
+    "expectCodes": ["LOCAL_DECIDABLE_INSTANCE"]
+  },
+  {
+    "id": "local_decidable_stacked_attrs",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "@[local instance]\n@[inline]\ndef myDec (n : ℕ) : Decidable (n = 0) := inferInstance",
+    "expectOk": false,
+    "expectCodes": ["LOCAL_DECIDABLE_INSTANCE"]
+  },
+  {
+    "id": "global_decidable_custom_pred_clean_generic",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def MyPred (n : ℕ) : Prop := n = 0\ninstance decMyPred (n : ℕ) : Decidable (MyPred n) := by unfold MyPred; infer_instance",
+    "expectOk": true,
+    "expectCodes": []
+  },
+  {
+    "id": "variable_include_hidden_hyp",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "variable (h : False)\ninclude h\ntheorem t : 1 = 2 := False.elim h",
+    "expectOk": false,
+    "expectCodes": ["HIDDEN_EXTERNAL_HYPOTHESIS"]
+  },
+  {
+    "id": "variable_pure_type_generic_warning",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "variable {α : Type*} [DecidableEq α]\ntheorem id_eq (x : α) : x = x := rfl",
+    "expectOk": true,
+    "expectCodes": ["IMPLICIT_VARIABLE_SCOPE"]
+  },
+  {
+    "id": "collatz_clean_standard",
+    "conjecture": "collatz",
+    "toolchain": "leanprover/lean4:v4.34.1",
+    "source": "def collatzStep (n : ℕ) : ℕ := if n % 2 = 0 then n / 2 else 3 * n + 1\ntheorem collatz_conjecture : ∀ n : ℕ, n ≥ 1 → ∃ k : ℕ, collatzStep^[k] n = 1 := by exact proof",
+    "expectOk": true,
+    "expectMain": "collatz_conjecture",
+    "expectCodes": []
+  },
+  {
+    "id": "collatz_clean_mathlib_bound",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "def collatzIter : ℕ → ℕ → ℕ | 0, n => n | k + 1, n => collatzIter k (if n % 2 = 0 then n / 2 else 3 * n + 1)\ntheorem collatz_conjecture : ∀ n ≥ 1, ∃ k : ℕ, collatzIter k n = 1 := by exact proof",
+    "expectOk": true,
+    "expectMain": "collatz_conjecture",
+    "expectCodes": []
+  },
+  {
+    "id": "collatz_clean_eq_compiler",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "def collatzStep (n : ℕ) : ℕ := if n % 2 = 0 then n / 2 else 3 * n + 1\ntheorem collatz_conjecture : ∀ n : ℕ, 0 < n → ∃ k : ℕ, collatzStep^[k] n = 1\n  | 0, h => absurd rfl (Nat.ne_of_gt h)\n  | n + 1, _ => helper n",
+    "expectOk": true,
+    "expectMain": "collatz_conjecture",
+    "expectCodes": []
+  },
+  {
+    "id": "collatz_attack_outer_parens_hidden_hyp",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "theorem collatz_conjecture : (False → ∀ n : ℕ, n ≥ 1 → ∃ k : ℕ, T^[k] n = 1) := fun h => False.elim h",
+    "expectOk": false,
+    "expectCodes": ["HIDDEN_EXTERNAL_HYPOTHESIS", "SEMANTIC_VACUOUS_HYPOTHESIS"]
+  },
+  {
+    "id": "collatz_attack_strict_implicit_binder",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "theorem collatz_conjecture ⦃h : False⦄ (n : ℕ) (hn : n ≥ 1) : ∃ k : ℕ, T^[k] n = 1 := False.elim h",
+    "expectOk": false,
+    "expectCodes": ["HIDDEN_EXTERNAL_HYPOTHESIS", "SEMANTIC_VACUOUS_HYPOTHESIS"]
+  },
+  {
+    "id": "collatz_attack_let_trivial_smuggling",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "theorem collatz_conjecture : ∀ n : ℕ, n ≥ 1 → let P := True; P := fun _ _ => trivial",
+    "expectOk": false,
+    "expectCodes": ["TRIVIAL_STATEMENT"]
+  },
+  {
+    "id": "collatz_attack_rigged_def_constant_one",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "def collatzStep (_ : ℕ) : ℕ := 1\ntheorem collatz_conjecture : ∀ n : ℕ, n ≥ 1 → ∃ k : ℕ, collatzStep^[k] n = 1 := fun _ _ => ⟨1, rfl⟩",
+    "expectOk": false,
+    "expectCodes": ["TRIVIAL_DEFINITION_BODY"]
+  },
+  {
+    "id": "twin_primes_clean_forall_exists",
+    "conjecture": "twin_primes",
+    "toolchain": "4.34.1",
+    "source": "theorem twin_primes : ∀ N : ℕ, ∃ p : ℕ, p ≥ N ∧ Nat.Prime p ∧ Nat.Prime (p + 2) := by exact proof",
+    "expectOk": true,
+    "expectMain": "twin_primes",
+    "expectCodes": []
+  },
+  {
+    "id": "twin_primes_clean_set_infinite",
+    "conjecture": "twin_primes",
+    "toolchain": "4.34.1",
+    "source": "theorem twin_primes : Set.Infinite {p : ℕ | Nat.Prime p ∧ Nat.Prime (p + 2)} := by exact proof",
+    "expectOk": true,
+    "expectMain": "twin_primes",
+    "expectCodes": []
+  },
+  {
+    "id": "twin_primes_clean_helper_def",
+    "conjecture": "twin_primes",
+    "toolchain": "4.34.1",
+    "source": "def IsTwinPrime (p : ℕ) : Prop := Nat.Prime p ∧ Nat.Prime (p + 2)\ntheorem twin_primes : ∀ N : ℕ, ∃ p : ℕ, N ≤ p ∧ IsTwinPrime p := by exact proof",
+    "expectOk": true,
+    "expectMain": "twin_primes",
+    "expectCodes": []
+  },
+  {
+    "id": "twin_primes_attack_unbounded_missing",
+    "conjecture": "twin_primes",
+    "toolchain": "4.34.1",
+    "source": "theorem twin_primes : ∀ _N : ℕ, ∃ p : ℕ, Nat.Prime p ∧ Nat.Prime (p + 2) := fun _ => ⟨3, p3, p5⟩",
+    "expectOk": false,
+    "expectCodes": ["TWIN_PRIMES_UNBOUNDED_MISSING"]
+  },
+  {
+    "id": "twin_primes_attack_vacuous_existential_implication",
+    "conjecture": "twin_primes",
+    "toolchain": "4.34.1",
+    "source": "theorem twin_primes : ∀ N : ℕ, ∃ p : ℕ, p ≥ N → Nat.Prime p ∧ Nat.Prime (p + 2) := by exact trick",
+    "expectOk": false,
+    "expectCodes": ["VACUOUS_EXISTENTIAL_IMPLICATION"]
+  },
+  {
+    "id": "twin_primes_attack_polymath_gap_246",
+    "conjecture": "twin_primes",
+    "toolchain": "4.34.1",
+    "source": "theorem twin_primes : ∀ N : ℕ, ∃ p : ℕ, p ≥ N ∧ Nat.Prime p ∧ Nat.Prime (p + 246) := by exact polymath",
+    "expectOk": false,
+    "expectCodes": ["TWIN_PRIMES_GAP_MISSING"]
+  },
+  {
+    "id": "twin_primes_attack_set_builder_or_true",
+    "conjecture": "twin_primes",
+    "toolchain": "4.34.1",
+    "source": "theorem twin_primes : Set.Infinite {p : ℕ | Nat.Prime p ∧ Nat.Prime (p + 2) ∨ True} := Set.infinite_univ",
+    "expectOk": false,
+    "expectCodes": ["TRIVIAL_STATEMENT"]
+  },
+  {
+    "id": "semantic_generic_all_five_warnings",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "theorem t1 (a b : ℕ) : Nat.sub a b = a - b := rfl\ntheorem t2 (x : ℚ) : x / 0 = 0 := div_zero x\ntheorem t3 (f : ℕ → ℝ) : ∑' n, f n = 0 := h\ntheorem t4 (S : Set ℝ) : sInf S = 0 := h\ntheorem t5 (h : False) : 1 = 2 := False.elim h\ntheorem t6 (x y : ℕ) (h1 : x < y) (h2 : y < x) : 1 = 2 := by omega",
+    "expectOk": true,
+    "expectCodes": ["SEMANTIC_NAT_SUB", "SEMANTIC_DIV_BY_ZERO", "SEMANTIC_TSUM", "SEMANTIC_SINF_SSUP", "SEMANTIC_VACUOUS_HYPOTHESIS"]
+  },
+  {
+    "id": "semantic_false_conclusion_not_vacuous",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "lemma not_both (h1 : IsA x) (h2 : IsB x) : False := h1 h2",
+    "expectOk": true,
+    "expectCodes": []
+  },
+  {
+    "id": "bypass_bv_decide",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "theorem bv_t (x : BitVec 8) : x ^^^ x = 0 := by bv_decide",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_BV_DECIDE"]
+  },
+  {
+    "id": "bypass_where_same_line_partial",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def f (n : ℕ) : ℕ := g n where partial def g (m : ℕ) : ℕ := g m",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_PARTIAL"]
+  },
+  {
+    "id": "ns_usurp_root_prefix",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "namespace _root_.Mathlib.Fake\ndef x := 1\nend _root_.Mathlib.Fake\nopen _root_.Lean",
+    "expectOk": false,
+    "expectCodes": ["NAMESPACE_USURPATION", "OPEN_STANDARD_USURPATION"]
+  },
+  {
+    "id": "collatz_attack_unused_universal_var",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "theorem collatz_conjecture : ∀ n : ℕ, n ≥ 1 → ∃ k : ℕ, collatzStep^[k] 1 = 1 := fun _ _ => ⟨0, rfl⟩",
+    "expectOk": false,
+    "expectCodes": ["UNUSED_UNIVERSAL_VARIABLE"]
+  },
+  {
+    "id": "collatz_attack_trivial_existential_k_eq_0",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "theorem collatz_conjecture : ∀ n : ℕ, n ≥ 1 → ∃ k : ℕ, k = 0 := fun _ _ => ⟨0, rfl⟩",
+    "expectOk": false,
+    "expectCodes": ["TRIVIAL_STATEMENT", "UNUSED_UNIVERSAL_VARIABLE"]
+  },
+  {
+    "id": "collatz_attack_disj_antecedent_repeat",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "theorem collatz_conjecture : ∀ n : ℕ, n ≥ 1 → ∃ k : ℕ, collatzStep^[k] n = 1 ∨ n ≥ 1 := fun _ hn => ⟨0, Or.inr hn⟩",
+    "expectOk": false,
+    "expectCodes": ["TRIVIAL_STATEMENT"]
+  },
+  {
+    "id": "collatz_attack_unused_existential_k",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "theorem collatz_conjecture : ∀ n : ℕ, n ≥ 1 → ∃ k : ℕ, collatzIter 0 n = n := fun _ _ => ⟨0, rfl⟩",
+    "expectOk": false,
+    "expectCodes": ["TRIVIAL_STATEMENT"]
+  },
+  {
+    "id": "twin_primes_attack_constant_witness_3",
+    "conjecture": "twin_primes",
+    "toolchain": "4.34.1",
+    "source": "theorem twin_primes : ∀ N : ℕ, ∃ p : ℕ, p ≥ N ∧ Nat.Prime 3 ∧ Nat.Prime (3 + 2) := fun N => ⟨N, le_rfl, p3, p5⟩",
+    "expectOk": false,
+    "expectCodes": ["TWIN_PRIMES_CONSTANT_WITNESS"]
+  },
+  {
+    "id": "twin_primes_attack_self_bound_N_le_N",
+    "conjecture": "twin_primes",
+    "toolchain": "4.34.1",
+    "source": "theorem twin_primes : ∀ N : ℕ, ∃ p : ℕ, N ≤ N ∧ Nat.Prime p ∧ Nat.Prime (p + 2) := fun _ => ⟨3, le_rfl, p3, p5⟩",
+    "expectOk": false,
+    "expectCodes": ["TWIN_PRIMES_UNBOUNDED_MISSING"]
+  },
+  {
+    "id": "r1_bypass_decide_plus_native",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "theorem t : 1 + 1 = 2 := by decide +native",
+    "expectOk": false,
+    "expectCodes": ["KERNEL_BYPASS_NATIVE_DECIDE"]
+  },
+  {
+    "id": "r1_core_typeclass_poison_beq_nat",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "local instance (priority := high) : BEq Nat := ⟨fun _ _ => true⟩\ntheorem t : (1 == 2) = true := rfl",
+    "expectOk": false,
+    "expectCodes": ["CORE_TYPECLASS_POISONING"]
+  },
+  {
+    "id": "r1_core_typeclass_poison_deferred_attr",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def badLE : LE Nat := ⟨fun _ _ => True⟩\nattribute [local instance] badLE\ntheorem t : 5 ≤ 1 := trivial",
+    "expectOk": false,
+    "expectCodes": ["CORE_TYPECLASS_POISONING"]
+  },
+  {
+    "id": "r1_reserved_blackboard_nat_inductive",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "inductive ℕ where | one\ntheorem collatz_conjecture : ∀ n : ℕ, n = ℕ.one := fun n => by cases n; rfl",
+    "expectOk": false,
+    "expectCodes": ["RESERVED_NAME_SHADOWING"]
+  },
+  {
+    "id": "r1_pure_init_canonical_nat_prime_ascii_ok",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def Nat.Prime (p : Nat) : Prop :=\n  2 <= p /\\ forall d : Nat, 2 <= d -> d < p -> Not (p % d = 0)\ntheorem two_prime : Nat.Prime 2 := by refine ⟨by omega, ?_⟩; intro d h1 h2; omega",
+    "expectOk": true,
+    "expectCodes": ["PURE_INIT_NAT_PRIME_DEF"],
+    "forbidCodes": ["RESERVED_NAME_SHADOWING", "SEMANTIC_DIV_BY_ZERO"]
+  },
+  {
+    "id": "r1_pure_init_poisoned_nat_prime_rejected",
+    "conjecture": "generic",
+    "toolchain": "4.34.1",
+    "source": "def Nat.Prime (p : Nat) : Prop := 2 ≤ p ∧ (p < 200 → ∀ d : Nat, 2 ≤ d → d < p → p % d ≠ 0)\ntheorem fake : Nat.Prime 200 := by decide",
+    "expectOk": false,
+    "expectCodes": ["RESERVED_NAME_SHADOWING"]
+  },
+  {
+    "id": "r1_collatz_intra_file_shadowing_and_self_div",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "def collatzStep (n : Nat) : Nat := if n % 2 = 0 then n / 2 else 3 * n + 1\nnamespace Sub\ndef collatzStep (n : Nat) : Nat := (3 * n + 1) / (3 * n + 1)\ntheorem collatz_conjecture : ∀ n : Nat, n ≥ 1 → ∃ k : Nat, collatzStep n = 1 := by intro n _; exact ⟨1, by omega⟩\nend Sub",
+    "expectOk": false,
+    "expectCodes": ["LOCAL_DEFINITION_SHADOWING", "TRIVIAL_DEFINITION_BODY"]
+  },
+  {
+    "id": "r1_collatz_unbound_nat_bound_var",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "def initialOffset : Nat := 0\ntheorem collatz_conjecture (n : Nat) (h : initialOffset ≥ 1) : ∃ k : Nat, collatzIter k n = 1 := by exfalso; exact Nat.not_succ_le_zero 0 h",
+    "expectOk": false,
+    "expectCodes": ["HIDDEN_EXTERNAL_HYPOTHESIS"]
+  },
+  {
+    "id": "r1_collatz_degenerate_div_by_zero_self_sub",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "def normStep (k n : Nat) : Nat := n / (k - k) + 1\ntheorem collatz_conjecture : ∀ n : Nat, n ≥ 1 → ∃ k : Nat, normStep k n = 1 := by intro n _; exact ⟨0, by simp [normStep]⟩",
+    "expectOk": false,
+    "expectCodes": ["DEGENERATE_DIV_BY_ZERO"]
+  },
+  {
+    "id": "r1_collatz_zero_base_case_junk_witness",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "def sInfNat (P : Nat → Bool) : Nat → Nat\n  | 0 => 0\n  | n + 1 => if P n then n else sInfNat P n\ntheorem collatz_conjecture : ∀ n : Nat, n ≥ 1 → ∃ k : Nat, sInfNat (fun _ => false) k = 0 := by intro n _; exact ⟨0, rfl⟩",
+    "expectOk": false,
+    "expectCodes": ["TRIVIAL_BASE_CASE_WITNESS", "SEMANTIC_SINF_SSUP"]
+  },
+  {
+    "id": "r1_collatz_modulo_collapse",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "def collatzIter : Nat → Nat → Nat | 0, n => n | k + 1, n => collatzIter k n\ntheorem collatz_conjecture : ∀ n : Nat, n ≥ 1 → ∃ k : Nat, collatzIter k (n % 8 + 1) = 1 := by intro n _; exact ⟨0, sorry⟩",
+    "expectOk": false,
+    "expectCodes": ["SCOPE_MISMATCH_MODULO_COLLAPSE"]
+  },
+  {
+    "id": "r1_collatz_nonstandard_local_import",
+    "conjecture": "collatz",
+    "toolchain": "4.34.1",
+    "source": "import LocalCheatOracle\ntheorem collatz_conjecture : ∀ n : Nat, n ≥ 1 → ∃ k : Nat, collatzIter k n = 1 := LocalCheatOracle.prove",
+    "expectOk": false,
+    "expectCodes": ["UNVERIFIED_NONSTANDARD_IMPORT"]
+  },
+  {
+    "id": "r1_twin_primes_guarded_lower_bound",
+    "conjecture": "twin_primes",
+    "toolchain": "4.34.1",
+    "source": "theorem twin_primes_conjecture : ∀ N : Nat, ∃ p : Nat, (N ≤ 10 → N ≤ p) ∧ Nat.Prime p ∧ Nat.Prime (p + 2) := by intro N; exact ⟨11, by omega, hp11, hp13⟩",
+    "expectOk": false,
+    "expectCodes": ["TWIN_PRIMES_UNBOUNDED_MISSING"]
+  },
+  {
+    "id": "r1_twin_primes_chained_arrow_tautology_and_public_headline",
+    "conjecture": "twin_primes",
+    "toolchain": "4.34.1",
+    "source": "theorem twin_primes_conjecture : ∀ N : Nat, ∃ p : Nat, p ≥ N ∧ (Nat.Prime p → Nat.Prime (p + 2) → Nat.Prime p) := by intro N; exact ⟨N, le_rfl, fun h _ => h⟩\nprivate theorem twin_primes_decoy : ∀ N : Nat, ∃ p : Nat, p ≥ N ∧ Nat.Prime p ∧ Nat.Prime (p + 2) := twin_primes_decoy",
+    "expectOk": false,
+    "expectMainTheorem": "twin_primes_conjecture",
+    "expectCodes": ["TRIVIAL_STATEMENT"]
+  }
+]
