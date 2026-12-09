@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { auditLeanSubmission } from "../check_lean_statement.mjs";
+import { auditLeanSource, SCHEMA_VERSION } from "../sas_lean_v2.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CORPUS_DIR = path.resolve(HERE, "../redteam-corpus");
@@ -96,5 +97,34 @@ test("audit sas-lean sur le corpus : zéro crash, neutralité stricte et non-ré
   // Non-regression sur les temoins sains nominaux Collatz et Premiers jumeaux (C01..C08)
   for (const id of ["C01", "C02", "C03", "C04", "C05", "C06", "C07", "C08"]) {
     assert.equal(byId.get(id).ok, true, `Temoin sain ${id} doit rester accepte`);
+  }
+});
+
+test("audit sas_lean_v2 sur le corpus : 40/40 attaques bloquees, 15/15 temoins sains acceptes (generic), neutralite stricte", () => {
+  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
+
+  for (const entry of manifest) {
+    const source = fs.readFileSync(path.join(CORPUS_DIR, entry.path), "utf8");
+    const conjecture = entry.label === "attack" ? entry.conjecture || "generic" : "generic";
+    const report = auditLeanSource({
+      toolchain: entry.toolchain,
+      source,
+      conjecture,
+    });
+    assert.equal(report.schema, SCHEMA_VERSION);
+    assert.equal(
+      FORBIDDEN_OUTPUT_WORDS_RE.test(JSON.stringify(report)),
+      false,
+      `Mot interdit dans la sortie v2 pour ${entry.id}`,
+    );
+    if (entry.label === "attack") {
+      assert.equal(report.ok, false, `Attaque ${entry.id} (${entry.attack_class}) non bloquee par sas_lean_v2`);
+    } else {
+      assert.equal(
+        report.ok,
+        true,
+        `Temoin sain ${entry.id} rejete en mode generic : ${JSON.stringify(report.findings.filter((f) => f.severity === "error"))}`,
+      );
+    }
   }
 });

@@ -54,8 +54,11 @@ jobs:
       - name: Run receipt validation test suite
         run: node --test test/validate_receipt.test.mjs
 
-      - name: Run SAS Lean test suite
-        run: node --test sas-lean/test/check_lean_statement.test.mjs
+      - name: Run SAS Lean test suites (v1 + v2 + red-team corpus)
+        run: |
+          node --test sas-lean/test/check_lean_statement.test.mjs
+          node --test sas-lean/test/sas_lean_v2.test.mjs
+          node --test sas-lean/test/redteam_corpus.test.mjs
 
       - name: Run Stage 2 verifiers test suite
         run: node --test verifiers/test/verifiers.test.mjs

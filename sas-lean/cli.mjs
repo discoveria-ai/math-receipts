@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { auditLeanSubmission } from "./check_lean_statement.mjs";
+import { auditLeanSource, SCHEMA_VERSION } from "./sas_lean_v2.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "..");
@@ -112,7 +112,7 @@ function auditSingleFile(filePath, { toolchainArg, conjectureArg, minVer }) {
   let source = "";
   if (!fs.existsSync(absFile) || !fs.statSync(absFile).isFile()) {
     return {
-      schema: "discoveria.sas-lean-audit/1",
+      schema: SCHEMA_VERSION,
       ok: false,
       file: filePath,
       conjecture: conjectureArg ?? null,
@@ -131,9 +131,9 @@ function auditSingleFile(filePath, { toolchainArg, conjectureArg, minVer }) {
 
   source = fs.readFileSync(absFile, "utf8");
   const toolchainStr = resolveToolchainArg(toolchainArg, absFile);
-  const conjecture = conjectureArg ?? inferConjectureFromPath(absFile);
+  const conjecture = conjectureArg ?? inferConjectureFromPath(absFile) ?? "generic";
 
-  const report = auditLeanSubmission({
+  const report = auditLeanSource({
     toolchain: toolchainStr,
     source,
     conjecture,
@@ -256,7 +256,7 @@ function main() {
               code: "CLI_NO_FILES",
               severity: "error",
               line: 1,
-              detail: "Aucun fichier .lean fourni. Usage : node sas-lean/cli.mjs [--toolchain <path-or-str>] [--conjecture <collatz|twin_primes>] [--min-version <x.y.z>] [--check-dir <dir>] <file.lean...>",
+              detail: "Aucun fichier .lean fourni. Usage : node sas-lean/cli.mjs [--toolchain <path-or-str>] [--conjecture <collatz|twin_primes|generic>] [--min-version <x.y.z>] [--check-dir <dir>] <file.lean...>",
             },
           ],
         },
